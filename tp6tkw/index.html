@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ejercicios - Navegador</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 24px; line-height: 1.4; }
+    h2 { margin-top: 28px; }
+    fieldset { margin: 12px 0 20px; padding: 12px; }
+    label { display: block; margin: 6px 0 4px; }
+    input, button { padding: 8px; font-size: 14px; }
+    .out { margin-top: 8px; white-space: pre-wrap; background: #f7f7f7; padding: 8px; border-radius: 6px; border: 1px solid #e5e5e5; }
+  </style>
+</head>
+<body>
+  <h1>Ejercicios ejecutables en el navegador</h1>
+
+  <h2>Ejercicio 1: evaluarRendimiento</h2>
+  <fieldset>
+    <label>Nota (0 a 10)</label>
+    <input type="number" id="nota" min="0" max="10" step="0.1" />
+    <button onclick="ej1()">Evaluar</button>
+    <div class="out" id="out1"></div>
+  </fieldset>
+
+  <h2>Ejercicio 2: biggestOne</h2>
+  <fieldset>
+    <label>Número A</label>
+    <input type="number" id="a" />
+    <label>Número B</label>
+    <input type="number" id="b" />
+    <label>Palabra</label>
+    <input type="text" id="pal" />
+    <button onclick="ej2()">Calcular</button>
+    <div class="out" id="out2"></div>
+  </fieldset>
+
+  <h2>Ejercicio 3: filtrarFrutas</h2>
+  <fieldset>
+    <button onclick="ej3()">Filtrar frutas del arreglo de ejemplo</button>
+    <div class="out" id="out3"></div>
+  </fieldset>
+
+  <h2>Ejercicio 4: dispenserGaseosas</h2>
+  <fieldset>
+    <label>Unidades (coma-separadas)</label>
+    <input type="text" id="unidades" value="1,2,3,4" />
+    <label>Gaseosas (coma-separadas)</label>
+    <input type="text" id="gaseosas" value="cocacola,sprite,fanta,seven up" />
+    <button onclick="ej4_build()">Crear stock</button>
+    <label style="margin-top:8px;">Consultar gaseosa</label>
+    <input type="text" id="gaseosaNombre" placeholder="fanta" />
+    <button onclick="ej4_check()">¿Hay stock?</button>
+    <div class="out" id="out4"></div>
+  </fieldset>
+
+  <h2>Ejercicio 5: agregarañoNacimiento</h2>
+  <fieldset>
+    <label>Nombre</label>
+    <input type="text" id="nombre5" placeholder="Juan" />
+    <label>Edad</label>
+    <input type="number" id="edad5" min="0" placeholder="19" />
+    <button onclick="ej5_add()">Agregar persona</button>
+    <button onclick="ej5_calc()">Calcular años de nacimiento</button>
+    <div class="out" id="list5"></div>
+    <div class="out" id="out5"></div>
+  </fieldset>
+
+  <script src="./ejercicio1.js"></script>
+  <script src="./ejercicio2.js"></script>
+  <script src="./ejercicio3.js"></script>
+  <script src="./ejercicio4.js"></script>
+  <script src="./ejercicio5.js"></script>
+
+  <script>
+    function ej1() {
+      const nota = parseFloat(document.getElementById('nota').value);
+      const res = evaluarRendimiento(nota);
+      document.getElementById('out1').textContent = String(res);
+    }
+
+    function ej2() {
+      const a = parseFloat(document.getElementById('a').value);
+      const b = parseFloat(document.getElementById('b').value);
+      const pal = document.getElementById('pal').value;
+      const res = biggestOne(a, b, pal);
+      document.getElementById('out2').textContent = String(res);
+    }
+
+    function ej3() {
+      const frutasYVerduras = [
+        { fruta: 'banana' }, { verdura: 'apio' }, { fruta: 'manzana' },
+        { fruta: 'frutilla' }, { verdura: 'zanahoria' }, { fruta: 'kiwi' },
+        { fruta: 'sandia' }, { fruta: 'melon' }, { verdura: 'repollo' }, { fruta: 'mango' }
+      ];
+      const res = filtrarFrutas(frutasYVerduras);
+      document.getElementById('out3').textContent = JSON.stringify(res, null, 2);
+    }
+
+    let stock = {};
+    function ej4_build() {
+      const unidadesStr = document.getElementById('unidades').value;
+      const gaseosasStr = document.getElementById('gaseosas').value;
+      const unidades = unidadesStr.split(',').map(s => parseFloat(s.trim())).filter(v => !Number.isNaN(v));
+      const gaseosas = gaseosasStr.split(',').map(s => s.trim());
+      stock = dispenserGaseosas(unidades, gaseosas);
+      document.getElementById('out4').textContent = 'Stock: ' + JSON.stringify(stock, null, 2);
+    }
+    function ej4_check() {
+      const nombre = document.getElementById('gaseosaNombre').value;
+      const ok = consultarGaseosa(stock, nombre);
+      document.getElementById('out4').textContent = `¿${nombre}? ${ok ? 'Sí' : 'No'}` + '\n' + 'Stock: ' + JSON.stringify(stock, null, 2);
+    }
+
+    const personas5 = [];
+    function ej5_renderList() {
+      document.getElementById('list5').textContent = 'Personas: ' + JSON.stringify(personas5, null, 2);
+    }
+    function ej5_add() {
+      const nombre = (document.getElementById('nombre5').value || '').trim();
+      const edad = parseFloat(document.getElementById('edad5').value);
+      if (!nombre) { alert('Ingresá un nombre.'); return; }
+      if (Number.isNaN(edad) || edad < 0) { alert('Ingresá una edad válida.'); return; }
+      personas5.push({ nombre, edad });
+      document.getElementById('nombre5').value = '';
+      document.getElementById('edad5').value = '';
+      ej5_renderList();
+    }
+    function ej5_calc() {
+      const res = agregarañoNacimiento(personas5);
+      document.getElementById('out5').textContent = JSON.stringify(res, null, 2);
+      ej5_renderList();
+    }
+  </script>
+</body>
+</html>
+
+
